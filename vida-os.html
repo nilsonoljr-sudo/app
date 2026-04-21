@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VIDA OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-void:#0a0806;--bg-card:#161210;--bg-card3:#231f1a;
+  --blood:#8b1a1a;--blood-bright:#c0392b;--blood-glow:#e74c3c;
+  --gold:#d4a843;--gold-bright:#f0c040;--ember:#e8733a;--ember-dim:#a0522d;
+  --ash:#5c5047;--parchment:#c4a882;
+  --text-bright:#f0e6d3;--text-mid:#a89070;--text-dim:#6b5540;
+  --success:#4a8c4a;--success-bright:#5cb85c;
+  --fin-blue:#5dade2;--fin-red:#c0392b;--fin-orange:#e67e22;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg-void);color:var(--text-bright);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.5;}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,#0f0c09 0%,var(--bg-void) 100%);}
+
+/* HEADER */
+.header{padding:20px 20px 0;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.title-vida{font-family:'Cinzel',serif;font-size:52px;font-weight:900;color:var(--gold-bright);letter-spacing:8px;line-height:1;text-shadow:0 0 40px rgba(240,192,64,0.4);}
+.date-line{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-top:2px;}
+.streak-box{background:var(--bg-card3);border:1px solid var(--blood);border-radius:12px;padding:10px 14px;text-align:center;min-width:80px;box-shadow:0 0 20px rgba(139,26,26,0.3);}
+.streak-icon{font-size:22px;line-height:1;}
+.streak-number{font-family:'Cinzel',serif;font-size:28px;font-weight:900;color:var(--ember);line-height:1;text-shadow:0 0 12px rgba(232,115,58,0.6);}
+.streak-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+
+/* TROPHY */
+.trophy-banner{background:linear-gradient(135deg,var(--bg-card) 0%,#1a1208 100%);border:1px solid rgba(212,168,67,0.3);border-left:3px solid var(--gold);border-radius:12px;padding:12px 16px;margin:12px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,0.5);}
+.trophy-icon{font-size:28px;}
+.trophy-info{flex:1;}
+.trophy-title{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+.trophy-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+.trophy-next{font-size:11px;color:var(--text-dim);margin-top:2px;}
+
+/* PROGRESS */
+.progress-section{padding:0 20px;margin-bottom:4px;}
+.progress-info{display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--text-mid);margin-bottom:8px;}
+.progress-bar-bg{height:3px;background:var(--bg-card3);border-radius:2px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--blood),var(--ember));border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(232,115,58,0.6);}
+
+/* VERSE */
+.verse-card{margin:12px 20px;background:linear-gradient(135deg,#13100c 0%,#1a1610 100%);border:1px solid rgba(139,26,26,0.4);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;}
+.verse-card::before{content:'✝';position:absolute;right:14px;top:10px;font-size:32px;color:rgba(139,26,26,0.15);}
+.verse-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:3px;color:var(--blood-bright);text-transform:uppercase;margin-bottom:6px;}
+.verse-text{font-size:12px;line-height:1.6;color:var(--parchment);font-style:italic;max-width:90%;}
+.verse-ref{font-family:'Barlow Condensed',sans-serif;font-size:10px;color:var(--text-dim);letter-spacing:1px;margin-top:6px;}
+
+/* NAV */
+.bottom-nav{display:flex;background:var(--bg-card);border-top:1px solid rgba(139,26,26,0.2);padding:0 6px;position:sticky;bottom:0;z-index:100;box-shadow:0 -8px 30px rgba(0,0,0,0.6);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px 12px;background:none;border:none;cursor:pointer;transition:all .2s;color:var(--text-dim);position:relative;}
+.nav-btn.active{color:var(--ember);}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent);border-radius:0 0 2px 2px;}
+.nav-icon{font-size:18px;line-height:1;}
+.nav-label{font-family:'Barlow Condensed',sans-serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;}
+
+/* TAB CONTENT */
+.tab-content{display:none;padding-bottom:80px;}
+.tab-content.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION HEADER */
+.section-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px;}
+.section-title{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;}
+.add-btn{background:var(--blood);border:none;border-radius:8px;color:var(--text-bright);padding:6px 12px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.add-btn:hover{background:var(--blood-bright);}
+
+/* TASKS */
+.task-card{margin:4px 20px;background:var(--bg-card);border:1px solid rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+.task-card:hover{border-color:rgba(232,115,58,0.2);}
+.task-card.done{opacity:.6;border-color:rgba(74,140,74,0.3);background:rgba(74,140,74,0.05);}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--ash);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:12px;}
+.task-card.done .task-check{background:var(--success);border-color:var(--success);color:white;}
+.task-emoji{font-size:17px;}
+.task-info{flex:1;}
+.task-name{font-size:13px;font-weight:500;color:var(--text-bright);}
+.task-card.done .task-name{text-decoration:line-through;color:var(--text-dim);}
+.task-time{font-size:11px;color:var(--text-dim);margin-top:1px;}
+.task-del{background:none;border:none;color:var(--text-dim);font-size:16px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:all .2s;}
+.task-del:hover{color:var(--blood-glow);background:rgba(139,26,26,0.2);}
+
+/* TODAY WORKOUT SHORTCUT */
+.today-workout-btn{margin:8px 20px;background:linear-gradient(135deg,rgba(139,26,26,0.3) 0%,rgba(139,26,26,0.1) 100%);border:1px solid rgba(139,26,26,0.5);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;}
+.today-workout-btn:hover{border-color:var(--blood-bright);}
+.twb-icon{font-size:28px;}
+.twb-info{flex:1;}
+.twb-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:3px;color:var(--blood-bright);text-transform:uppercase;}
+.twb-title{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--text-bright);letter-spacing:1px;}
+.twb-sub{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.twb-arrow{color:var(--blood-bright);font-size:20px;}
+
+/* WEEK TAB */
+.week-days{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;scrollbar-width:none;}
+.week-days::-webkit-scrollbar{display:none;}
+.day-pill{flex-shrink:0;background:var(--bg-card);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:6px 14px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;color:var(--text-mid);cursor:pointer;transition:all .2s;}
+.day-pill.today{border-color:var(--text-dim);}
+.day-pill.active{background:var(--blood);border-color:var(--blood-bright);color:var(--text-bright);box-shadow:0 0 12px rgba(139,26,26,0.4);}
+
+/* CHARTS */
+.chart-section{margin:8px 20px;}
+.chart-card{background:var(--bg-card);border:1px solid rgba(255,255,255,0.05);border-radius:14px;padding:16px;margin-bottom:10px;}
+.chart-title{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:12px;}
+.chart-wrap{position:relative;height:160px;}
+.stats-row{display:flex;gap:8px;margin-bottom:10px;}
+.stat-mini{flex:1;background:var(--bg-card);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center;}
+.stat-val{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--ember);}
+.stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-top:2px;}
+.weight-input-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+.weight-input{flex:1;background:var(--bg-card3);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px;color:var(--text-bright);font-size:14px;font-family:'Barlow',sans-serif;outline:none;}
+.weight-input:focus{border-color:var(--blood-bright);}
+.weight-btn{background:var(--blood);border:none;border-radius:8px;color:white;padding:10px 16px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;}
+
+/* TREINO TAB */
+/* Stage lock system */
+.stage-lock-banner{margin:8px 20px;background:linear-gradient(135deg,#1a1208 0%,#130e06 100%);border:1px solid rgba(212,168,67,0.3);border-radius:14px;padding:16px;text-align:center;}
+.stage-lock-icon{font-size:40px;margin-bottom:8px;}
+.stage-lock-title{font-family:'Cinzel',serif;font-size:15px;color:var(--gold);letter-spacing:2px;margin-bottom:6px;}
+.stage-progress-track{height:6px;background:var(--bg-card3);border-radius:3px;overflow:hidden;margin:10px 0 6px;}
+.stage-progress-fill{height:100%;background:linear-gradient(90deg,var(--blood),var(--gold));border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.stage-progress-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:var(--text-mid);}
+
+.stage-nav{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;scrollbar-width:none;}
+.stage-nav::-webkit-scrollbar{display:none;}
+.stage-pill{flex-shrink:0;background:var(--bg-card);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:8px 16px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:var(--text-mid);cursor:pointer;transition:all .2s;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+.stage-pill.active{background:var(--blood);border-color:var(--blood-bright);color:var(--text-bright);}
+.stage-pill.locked{opacity:.5;cursor:not-allowed;}
+.stage-pill .lock-ico{font-size:10px;}
+
+.workout-header{margin:8px 20px;background:linear-gradient(135deg,#1a0808 0%,#120504 100%);border:1px solid rgba(139,26,26,0.5);border-radius:14px;padding:16px;}
+.workout-subtitle{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:4px;color:var(--blood-bright);text-transform:uppercase;margin-bottom:4px;}
+.workout-title{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--blood-glow);text-shadow:0 0 20px rgba(231,76,60,0.4);line-height:1.2;margin-bottom:4px;}
+.workout-meta{font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+
+.train-btn-tabs{display:flex;gap:8px;padding:8px 20px;}
+.train-tab{width:44px;height:44px;background:var(--bg-card3);border:1px solid rgba(255,255,255,0.06);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--text-dim);cursor:pointer;transition:all .2s;}
+.train-tab.active{background:rgba(139,26,26,0.3);border-color:var(--blood-bright);color:var(--blood-glow);box-shadow:0 0 12px rgba(139,26,26,0.3);}
+
+.exercise-block{margin:4px 20px;background:var(--bg-card);border:1px solid rgba(255,255,255,0.04);border-radius:12px;overflow:hidden;}
+.block-header{background:rgba(139,26,26,0.15);padding:8px 14px;display:flex;align-items:center;gap:10px;}
+.block-number{width:24px;height:24px;background:var(--blood);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+.block-name{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--text-bright);letter-spacing:1px;}
+.block-type{font-size:10px;color:var(--text-dim);letter-spacing:1px;}
+.exercise-row{padding:10px 14px;border-top:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:10px;}
+.exercise-sets{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--ember);min-width:50px;}
+.exercise-name{font-size:13px;color:var(--text-bright);flex:1;}
+
+.run-card{margin:4px 20px;background:var(--bg-card);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:14px 16px;border-left:3px solid var(--ember-dim);}
+.run-day-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--ember);text-transform:uppercase;margin-bottom:4px;}
+.run-title{font-size:14px;font-weight:600;color:var(--text-bright);margin-bottom:6px;}
+.run-desc{font-size:12px;color:var(--text-mid);line-height:1.5;margin-bottom:8px;}
+.run-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.run-tag{padding:3px 10px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.tag-km{background:rgba(92,80,71,0.5);color:var(--parchment);}
+.tag-z1{background:#2d5a2d;color:#7dd87d;}
+.tag-z2{background:#2d4a2d;color:#90d890;}
+.tag-z3{background:#5a4a10;color:#d4a030;}
+.tag-z4{background:#5a2020;color:#d47070;}
+.tag-z5{background:#6a1010;color:#ff6060;}
+
+.finish-btn{margin:16px 20px;width:calc(100% - 40px);padding:16px;background:linear-gradient(135deg,var(--blood) 0%,var(--blood-bright) 100%);border:none;border-radius:14px;color:white;font-family:'Cinzel',serif;font-size:15px;font-weight:700;letter-spacing:3px;cursor:pointer;text-transform:uppercase;transition:all .3s;box-shadow:0 4px 20px rgba(139,26,26,0.5);}
+.finish-btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(139,26,26,0.6);}
+.finish-btn:active{transform:translateY(1px);}
+
+.zones-section{margin:8px 20px;background:var(--bg-card);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.04);}
+.zone-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.03);}
+.zone-row:last-child{border-bottom:none;}
+.zone-dot{width:28px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;flex-shrink:0;}
+.zone-desc{font-size:12px;color:var(--text-mid);flex:1;}
+.zone-pct{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--text-dim);}
+
+/* FINANCE */
+.finance-tabs{display:flex;gap:8px;padding:12px 20px 4px;overflow-x:auto;scrollbar-width:none;}
+.finance-tabs::-webkit-scrollbar{display:none;}
+.finance-tab{flex-shrink:0;background:var(--bg-card);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:8px 16px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:var(--text-mid);cursor:pointer;text-transform:uppercase;transition:all .2s;}
+.finance-tab.active{background:rgba(212,168,67,0.15);border-color:var(--gold);color:var(--gold);}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 20px;}
+.fin-card{background:var(--bg-card);border:1px solid rgba(255,255,255,0.05);border-radius:14px;padding:14px;}
+.fin-label{font-size:10px;color:var(--text-dim);margin-bottom:8px;}
+.fin-value{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;}
+.fin-value.green{color:var(--success-bright);}
+.fin-value.blue{color:var(--fin-blue);}
+.fin-value.red{color:var(--fin-red);}
+.fin-value.orange{color:var(--fin-orange);}
+.saldo-card{margin:0 20px 12px;background:linear-gradient(135deg,#101a10 0%,#0c1408 100%);border:1px solid rgba(74,140,74,0.3);border-radius:14px;padding:16px;}
+.saldo-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;}
+.saldo-value{font-family:'Cinzel',serif;font-size:36px;font-weight:700;color:var(--success-bright);text-shadow:0 0 20px rgba(92,184,92,0.3);}
+.add-transaction-btn{margin:4px 20px;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;background:var(--bg-card3);border:1px dashed rgba(212,168,67,0.3);border-radius:12px;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;width:calc(100% - 40px);}
+.add-transaction-btn:hover{border-color:var(--gold);background:rgba(212,168,67,0.08);}
+.transaction-list{padding:8px 20px;}
+.transaction-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.transaction-item:last-child{border-bottom:none;}
+.t-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.t-desc{flex:1;}
+.t-name{font-size:13px;font-weight:500;color:var(--text-bright);}
+.t-date{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.t-amount{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;}
+.t-amount.pos{color:var(--success-bright);}
+.t-amount.neg{color:var(--fin-red);}
+
+/* METAS */
+.meta-card{margin:6px 20px;background:var(--bg-card);border:1px solid rgba(255,255,255,0.05);border-radius:14px;padding:16px;transition:all .2s;}
+.meta-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.meta-emoji{font-size:24px;}
+.meta-deadline{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;background:var(--bg-card3);padding:3px 8px;border-radius:6px;}
+.meta-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--text-bright);letter-spacing:1px;margin-bottom:4px;}
+.meta-desc{font-size:12px;color:var(--text-dim);margin-bottom:12px;}
+.meta-progress-bg{height:4px;background:var(--bg-card3);border-radius:2px;overflow:hidden;margin-bottom:6px;}
+.meta-progress-fill{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.meta-footer{display:flex;justify-content:space-between;align-items:center;}
+.meta-pct{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+.meta-del-btn{background:none;border:1px solid rgba(139,26,26,0.3);border-radius:6px;color:var(--blood-bright);font-size:11px;padding:3px 8px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;transition:all .2s;}
+.meta-del-btn:hover{background:rgba(139,26,26,0.2);}
+
+/* PERFIL */
+.profile-card{margin:10px 20px;background:var(--bg-card);border:1px solid rgba(212,168,67,0.2);border-radius:16px;padding:20px;}
+.profile-avatar{width:70px;height:70px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;background:var(--bg-card3);}
+.profile-name{font-family:'Cinzel',serif;font-size:18px;color:var(--gold);text-align:center;letter-spacing:2px;margin-bottom:4px;}
+.profile-bio{font-size:12px;color:var(--text-dim);text-align:center;margin-bottom:16px;}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.ps-item{background:var(--bg-card3);border-radius:10px;padding:10px;text-align:center;}
+.ps-val{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--ember);}
+.ps-lbl{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-top:2px;}
+.profile-form .form-group{margin-bottom:12px;}
+
+/* RESET SECTION */
+.reset-card{margin:10px 20px;background:linear-gradient(135deg,#1a0808,#120404);border:1px solid rgba(139,26,26,0.4);border-radius:14px;padding:16px;}
+.reset-title{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:4px;color:var(--blood-bright);text-transform:uppercase;margin-bottom:8px;}
+.reset-desc{font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5;}
+.reset-btn{width:100%;padding:14px;background:none;border:1px solid var(--blood-bright);border-radius:10px;color:var(--blood-glow);font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .2s;}
+.reset-btn:hover{background:rgba(139,26,26,0.2);}
+
+/* SPARTAN DIVIDER */
+.spartan-divider{display:flex;align-items:center;gap:10px;padding:8px 20px;}
+.spartan-line{flex:1;height:1px;background:rgba(139,26,26,0.2);}
+.spartan-icon{font-size:11px;color:var(--blood);font-family:'Barlow Condensed',sans-serif;letter-spacing:2px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-sheet{width:100%;max-width:430px;background:var(--bg-card);border-radius:20px 20px 0 0;padding:20px;border-top:1px solid rgba(255,255,255,0.08);box-shadow:0 -20px 60px rgba(0,0,0,0.8);animation:slideUp .3s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--ash);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:16px;text-align:center;letter-spacing:2px;}
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;}
+.form-input{width:100%;background:var(--bg-card3);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;color:var(--text-bright);font-family:'Barlow',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--blood-bright);}
+.form-days{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.day-toggle{padding:6px 10px;background:var(--bg-card3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:var(--text-dim);font-family:'Barlow Condensed',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;letter-spacing:1px;user-select:none;}
+.day-toggle.selected{background:var(--blood);border-color:var(--blood-bright);color:white;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+.btn-cancel{flex:1;padding:13px;background:var(--bg-card3);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:var(--text-mid);font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;}
+.btn-save{flex:2;padding:13px;background:linear-gradient(135deg,var(--blood),var(--blood-bright));border:none;border-radius:12px;color:white;font-family:'Cinzel',serif;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;text-transform:uppercase;box-shadow:0 4px 15px rgba(139,26,26,0.4);}
+
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:var(--success);color:white;padding:12px 24px;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;z-index:9998;transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 20px rgba(0,0,0,0.5);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* CONFIRM DIALOG */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--bg-card);border:1px solid var(--blood-bright);border-radius:16px;padding:24px;max-width:320px;width:100%;text-align:center;}
+.confirm-icon{font-size:40px;margin-bottom:12px;}
+.confirm-title{font-family:'Cinzel',serif;font-size:18px;color:var(--blood-glow);margin-bottom:8px;}
+.confirm-msg{font-size:13px;color:var(--text-mid);margin-bottom:20px;line-height:1.5;}
+.confirm-actions{display:flex;gap:10px;}
+.confirm-yes{flex:1;padding:12px;background:var(--blood);border:none;border-radius:10px;color:white;font-family:'Cinzel',serif;font-size:13px;font-weight:700;cursor:pointer;}
+.confirm-no{flex:1;padding:12px;background:var(--bg-card3);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--text-mid);font-family:'Barlow Condensed',sans-serif;font-size:13px;cursor:pointer;}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--blood);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Tem certeza?</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-actions">
+      <button class="confirm-no" onclick="closeConfirm()">Cancelar</button>
+      <button class="confirm-yes" id="confirmYes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="title-vida">VIDA</div>
+      <div class="date-line" id="dateDisplay">—</div>
+    </div>
+    <div class="streak-box" onclick="switchTab('perfil',document.querySelector('[data-tab=perfil]'))">
+      <div class="streak-icon">🔥</div>
+      <div class="streak-number" id="streakCount">0</div>
+      <div class="streak-label">DIAS</div>
+    </div>
+  </div>
+</div>
+
+<!-- TROPHY -->
+<div class="trophy-banner">
+  <div class="trophy-icon" id="trophyIcon">⚔️</div>
+  <div class="trophy-info">
+    <div class="trophy-title">NÍVEL ATUAL</div>
+    <div class="trophy-name" id="trophyName">Iniciando a Jornada</div>
+    <div class="trophy-next" id="trophyNext">7 dias para Troféu Atreus 🥉</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-section">
+  <div class="progress-info">
+    <span id="progressText">0/0 tarefas</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<!-- VERSE -->
+<div class="verse-card">
+  <div class="verse-label">✝ VERSÍCULO DO DIA</div>
+  <div class="verse-text" id="verseText">"Tudo posso naquele que me fortalece."</div>
+  <div class="verse-ref" id="verseRef">Filipenses 4:13</div>
+</div>
+
+<!-- NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="hoje" onclick="switchTab('hoje',this)">
+    <span class="nav-icon">⚡</span><span class="nav-label">Hoje</span>
+  </button>
+  <button class="nav-btn" data-tab="semana" onclick="switchTab('semana',this)">
+    <span class="nav-icon">📊</span><span class="nav-label">Semana</span>
+  </button>
+  <button class="nav-btn" data-tab="treino" onclick="switchTab('treino',this)">
+    <span class="nav-icon">⚔️</span><span class="nav-label">Treino</span>
+  </button>
+  <button class="nav-btn" data-tab="financas" onclick="switchTab('financas',this)">
+    <span class="nav-icon">💰</span><span class="nav-label">Finanças</span>
+  </button>
+  <button class="nav-btn" data-tab="metas" onclick="switchTab('metas',this)">
+    <span class="nav-icon">🎯</span><span class="nav-label">Metas</span>
+  </button>
+  <button class="nav-btn" data-tab="perfil" onclick="switchTab('perfil',this)">
+    <span class="nav-icon">🛡️</span><span class="nav-label">Perfil</span>
+  </button>
+</nav>
+
+<!-- ===== HOJE ===== -->
+<div class="tab-content active" id="tab-hoje">
+  <!-- Workout shortcut -->
+  <div class="today-workout-btn" onclick="switchTab('treino',document.querySelector('[data-tab=treino]'))">
+    <div class="twb-icon">💪</div>
+    <div class="twb-info">
+      <div class="twb-label">⚔️ TREINO DE HOJE</div>
+      <div class="twb-title" id="todayWorkoutTitle">Carregando...</div>
+      <div class="twb-sub" id="todayWorkoutSub"></div>
+    </div>
+    <div class="twb-arrow">›</div>
+  </div>
+
+  <div class="section-header">
+    <span class="section-title">⚡ MISSÕES DO DIA</span>
+    <button class="add-btn" onclick="openModal('task')">+ Adicionar</button>
+  </div>
+  <div id="taskList"></div>
+</div>
+
+<!-- ===== SEMANA ===== -->
+<div class="tab-content" id="tab-semana">
+  <div class="week-days" id="weekDayPills"></div>
+
+  <!-- Stats row -->
+  <div class="section-header"><span class="section-title">📊 DESEMPENHO SEMANAL</span></div>
+  <div class="stats-row" style="padding:0 20px;margin-bottom:10px;">
+    <div class="stat-mini">
+      <div class="stat-val" id="stat-done">0</div>
+      <div class="stat-lbl">Atividades</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-val" id="stat-streak">0</div>
+      <div class="stat-lbl">Streak</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-val" id="stat-pct">0%</div>
+      <div class="stat-lbl">Taxa</div>
+    </div>
+  </div>
+
+  <!-- Weight input -->
+  <div class="section-header"><span class="section-title">⚖️ REGISTRAR PESO HOJE</span></div>
+  <div style="padding:0 20px 4px;">
+    <div class="weight-input-row">
+      <input class="weight-input" id="weightInput" type="number" placeholder="Ex: 85.5" step="0.1">
+      <button class="weight-btn" onclick="registerWeight()">Registrar</button>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="section-header"><span class="section-title">📉 PERDA DE PESO</span></div>
+  <div class="chart-section">
+    <div class="chart-card">
+      <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-header"><span class="section-title">✅ ATIVIDADES REALIZADAS</span></div>
+  <div class="chart-section">
+    <div class="chart-card">
+      <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Day tasks -->
+  <div class="section-header">
+    <span class="section-title" id="weekDayLabel">SEGUNDA</span>
+    <button class="add-btn" onclick="openModal('task')">+ Adicionar</button>
+  </div>
+  <div id="weekTaskList"></div>
+</div>
+
+<!-- ===== TREINO ===== -->
+<div class="tab-content" id="tab-treino">
+  <!-- Stage progress banner -->
+  <div class="stage-lock-banner">
+    <div class="stage-lock-icon" id="stageBannerIcon">🏛️</div>
+    <div class="stage-lock-title" id="stageBannerTitle">ETAPA BASE</div>
+    <div class="stage-progress-track">
+      <div class="stage-progress-fill" id="stageProgressFill" style="width:0%"></div>
+    </div>
+    <div class="stage-progress-label" id="stageProgressLabel">0 de 28 dias — 0%</div>
+  </div>
+
+  <div class="stage-nav">
+    <div class="stage-pill active" id="pill-base" onclick="setStage('base',this)">🏛️ Etapa Base</div>
+    <div class="stage-pill locked" id="pill-consolidacao" onclick="tryStage('consolidacao',this)"><span class="lock-ico">🔒</span> Consolidação</div>
+    <div class="stage-pill locked" id="pill-alvo" onclick="tryStage('alvo',this)"><span class="lock-ico">🔒</span> Etapa Alvo</div>
+  </div>
+
+  <div class="workout-header" id="workoutHeaderCard">
+    <div class="workout-subtitle" id="workoutSubtitle">MUSCULAÇÃO · SEMANAS 1-4 · ETAPA BASE</div>
+    <div class="workout-title" id="workoutTitle">TREINO A — PEITO, OMBRO E TRÍCEPS</div>
+    <div class="workout-meta" id="workoutMeta">Etapa Base · Semana 1</div>
+  </div>
+
+  <div class="train-btn-tabs" id="trainTabs">
+    <div class="train-tab active" onclick="setTrainDay('A',this)">A</div>
+    <div class="train-tab" onclick="setTrainDay('B',this)">B</div>
+    <div class="train-tab" onclick="setTrainDay('C',this)">C</div>
+    <div class="train-tab" onclick="setTrainDay('D',this)">D</div>
+    <div class="train-tab" onclick="setTrainDay('E',this)">E</div>
+  </div>
+  <div id="exerciseList"></div>
+  <button class="finish-btn" id="finishBtn" onclick="finishWorkout()">⚔️ FINALIZAR TREINO</button>
+
+  <div class="spartan-divider"><div class="spartan-line"></div><div class="spartan-icon">🏃 CORRIDAS DA SEMANA</div><div class="spartan-line"></div></div>
+  <div id="runList"></div>
+
+  <div class="spartan-divider"><div class="spartan-line"></div><div class="spartan-icon">⚡ ZONAS DE ESFORÇO</div><div class="spartan-line"></div></div>
+  <div class="zones-section">
+    <div class="zone-row"><div class="zone-dot tag-z1">Z1</div><div class="zone-desc">Recuperação — conversa normal</div><div class="zone-pct">50-60%</div></div>
+    <div class="zone-row"><div class="zone-dot tag-z2">Z2</div><div class="zone-desc">Aeróbio leve — possível conversar</div><div class="zone-pct">60-70%</div></div>
+    <div class="zone-row"><div class="zone-dot tag-z3">Z3</div><div class="zone-desc">Limiar moderado — fala com esforço</div><div class="zone-pct">70-85%</div></div>
+    <div class="zone-row"><div class="zone-dot tag-z4">Z4</div><div class="zone-desc">Anaeróbio pesado — quase sem fala</div><div class="zone-pct">85-95%</div></div>
+    <div class="zone-row"><div class="zone-dot tag-z5">Z5</div><div class="zone-desc">Máxima severa — insustentável</div><div class="zone-pct">95-100%</div></div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ===== FINANÇAS ===== -->
+<div class="tab-content" id="tab-financas">
+  <div class="finance-tabs">
+    <div class="finance-tab active" onclick="setFinTab('resumo',this)">Resumo</div>
+    <div class="finance-tab" onclick="setFinTab('lancamentos',this)">Lançamentos</div>
+    <div class="finance-tab" onclick="setFinTab('investir',this)">Investir</div>
+    <div class="finance-tab" onclick="setFinTab('poupar',this)">Poupar</div>
+  </div>
+  <div id="fin-resumo">
+    <div class="fin-grid">
+      <div class="fin-card"><div class="fin-label">📈 Investimentos</div><div class="fin-value green" id="finInvest">R$ 0,00</div></div>
+      <div class="fin-card"><div class="fin-label">🐷 Poupança</div><div class="fin-value blue" id="finSave">R$ 0,00</div></div>
+      <div class="fin-card"><div class="fin-label">📊 Despesas</div><div class="fin-value red" id="finExpense">R$ 0,00</div></div>
+      <div class="fin-card"><div class="fin-label">💳 Cartão Cré.</div><div class="fin-value orange" id="finCard">R$ 0,00</div></div>
+    </div>
+    <div class="saldo-card"><div class="saldo-label">⚖️ SALDO LÍQUIDO</div><div class="saldo-value" id="finSaldo">R$ 0,00</div></div>
+  </div>
+  <div id="fin-lancamentos" style="display:none">
+    <div style="height:8px"></div>
+    <button class="add-transaction-btn" onclick="openModal('transaction')">+ Novo Lançamento</button>
+    <div class="transaction-list" id="transactionList"></div>
+  </div>
+  <div id="fin-investir" style="display:none">
+    <div style="padding:20px;text-align:center;color:var(--text-dim);font-family:'Barlow Condensed';letter-spacing:2px;padding-top:40px;">
+      <div style="font-size:48px;margin-bottom:12px;">📈</div>
+      <div style="font-size:14px;">Registre seus aportes em investimentos</div>
+      <button class="add-transaction-btn" style="margin-top:16px;width:100%" onclick="openModal('invest')">+ Aporte</button>
+    </div>
+  </div>
+  <div id="fin-poupar" style="display:none">
+    <div style="padding:20px;text-align:center;color:var(--text-dim);font-family:'Barlow Condensed';letter-spacing:2px;padding-top:40px;">
+      <div style="font-size:48px;margin-bottom:12px;">🐷</div>
+      <div style="font-size:14px;">Controle sua poupança aqui</div>
+      <button class="add-transaction-btn" style="margin-top:16px;width:100%" onclick="openModal('save')">+ Depositar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== METAS ===== -->
+<div class="tab-content" id="tab-metas">
+  <div class="section-header">
+    <span class="section-title">🎯 OBJETIVOS DE VIDA</span>
+    <button class="add-btn" onclick="openModal('goal')">+ Meta</button>
+  </div>
+  <div id="goalList"></div>
+</div>
+
+<!-- ===== PERFIL ===== -->
+<div class="tab-content" id="tab-perfil">
+  <div class="section-header"><span class="section-title">🛡️ PERFIL DO GUERREIRO</span></div>
+  <div class="profile-card">
+    <div class="profile-avatar" id="profileAvatar">⚔️</div>
+    <div class="profile-name" id="profileNameDisplay">GUERREIRO</div>
+    <div class="profile-bio" id="profileBioDisplay">Clique em editar para configurar seu perfil</div>
+    <div class="profile-stats">
+      <div class="ps-item"><div class="ps-val" id="ps-streak">0</div><div class="ps-lbl">Streak</div></div>
+      <div class="ps-item"><div class="ps-val" id="ps-age">—</div><div class="ps-lbl">Idade</div></div>
+      <div class="ps-item"><div class="ps-val" id="ps-weight">—</div><div class="ps-lbl">Peso kg</div></div>
+    </div>
+    <div class="profile-stats">
+      <div class="ps-item"><div class="ps-val" id="ps-height">—</div><div class="ps-lbl">Altura cm</div></div>
+      <div class="ps-item"><div class="ps-val" id="ps-imc">—</div><div class="ps-lbl">IMC</div></div>
+      <div class="ps-item"><div class="ps-val" id="ps-goals">0</div><div class="ps-lbl">Metas</div></div>
+    </div>
+    <button class="add-btn" style="width:100%;padding:12px;text-align:center;" onclick="openModal('profile')">✏️ Editar Perfil</button>
+  </div>
+
+  <!-- Reset -->
+  <div class="section-header"><span class="section-title">⚠️ ZONA DE PERIGO</span></div>
+  <div class="reset-card">
+    <div class="reset-title">🔥 Reiniciar Aplicativo</div>
+    <div class="reset-desc">Esta ação apaga TODOS os dados: tarefas, streak, finanças, metas e progresso. A jornada começa do zero. Não tem volta.</div>
+    <button class="reset-btn" onclick="confirmReset()">💀 REINICIAR APP</button>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Task -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚔️ Nova Missão</div>
+    <div style="display:flex;gap:10px;">
+      <div class="form-group" style="width:70px">
+        <label class="form-label">Emoji</label>
+        <input class="form-input" id="task-emoji" value="⚡" maxlength="2" style="text-align:center;padding:12px 6px;">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label class="form-label">Nome da Missão</label>
+        <input class="form-input" id="task-name" type="text" placeholder="Ex: Estudo bíblico">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Horário</label>
+      <input class="form-input" id="task-time" type="time" value="06:00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Frequência</label>
+      <div class="form-days" id="taskDaysToggle">
+        <div class="day-toggle selected" data-day="0">Dom</div>
+        <div class="day-toggle selected" data-day="1">Seg</div>
+        <div class="day-toggle selected" data-day="2">Ter</div>
+        <div class="day-toggle selected" data-day="3">Qua</div>
+        <div class="day-toggle selected" data-day="4">Qui</div>
+        <div class="day-toggle selected" data-day="5">Sex</div>
+        <div class="day-toggle selected" data-day="6">Sáb</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('task')">Cancelar</button>
+      <button class="btn-save" onclick="saveTask()">Salvar Missão</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction -->
+<div class="modal-overlay" id="modal-transaction">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💰 Novo Lançamento</div>
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <select class="form-input" id="t-type">
+        <option value="entrada">+ Entrada / Receita</option>
+        <option value="saida">− Saída / Despesa</option>
+        <option value="cartao">💳 Cartão de Crédito</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input class="form-input" id="t-desc" type="text" placeholder="Ex: Salário, Supermercado...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Valor (R$)</label>
+      <input class="form-input" id="t-value" type="number" placeholder="0.00" step="0.01">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoria</label>
+      <select class="form-input" id="t-cat">
+        <option>Alimentação</option><option>Transporte</option><option>Saúde</option>
+        <option>Lazer</option><option>Educação</option><option>Renda</option><option>Outros</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('transaction')">Cancelar</button>
+      <button class="btn-save" onclick="saveTransaction()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal -->
+<div class="modal-overlay" id="modal-goal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎯 Nova Meta</div>
+    <div style="display:flex;gap:10px;">
+      <div class="form-group" style="width:70px">
+        <label class="form-label">Emoji</label>
+        <input class="form-input" id="goal-emoji" value="🏆" maxlength="2" style="text-align:center;padding:12px 6px;">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label class="form-label">Título</label>
+        <input class="form-input" id="goal-title" type="text" placeholder="Ex: Meia maratona">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input class="form-input" id="goal-desc" type="text" placeholder="Por que essa meta importa?">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Prazo</label>
+      <input class="form-input" id="goal-deadline" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Progresso Atual (%)</label>
+      <input class="form-input" id="goal-progress" type="number" placeholder="0" min="0" max="100" value="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('goal')">Cancelar</button>
+      <button class="btn-save" onclick="saveGoal()">Gravar na Pedra</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🛡️ Meu Perfil</div>
+    <div class="form-group">
+      <label class="form-label">Nome</label>
+      <input class="form-input" id="p-name" type="text" placeholder="Seu nome de guerreiro">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label class="form-label">Idade</label>
+        <input class="form-input" id="p-age" type="number" placeholder="34">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Peso (kg)</label>
+        <input class="form-input" id="p-weight" type="number" placeholder="85.5" step="0.1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Altura (cm)</label>
+        <input class="form-input" id="p-height" type="number" placeholder="175">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Objetivo</label>
+        <select class="form-input" id="p-goal">
+          <option>Emagrecer</option>
+          <option>Ganhar massa</option>
+          <option>Performance</option>
+          <option>Saúde geral</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('profile')">Cancelar</button>
+      <button class="btn-save" onclick="saveProfile()">Salvar Perfil</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA CONSTANTS
+// ============================================================
+const VERSES = [
+  {text:'"Tudo posso naquele que me fortalece."',ref:'Filipenses 4:13'},
+  {text:'"Sede fortes e corajosos. Não temais porque o Senhor teu Deus é quem vai contigo."',ref:'Deuteronômio 31:6'},
+  {text:'"Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus."',ref:'Isaías 41:10'},
+  {text:'"Encomendar ao Senhor as tuas obras, e os teus pensamentos serão estabelecidos."',ref:'Provérbios 16:3'},
+  {text:'"Os que esperam no Senhor renovam as suas forças. Voarão alto como águias."',ref:'Isaías 40:31'},
+  {text:'"Sê forte e corajoso; não te espantes nem te atemorizes."',ref:'Josué 1:9'},
+  {text:'"O Senhor é a minha força e o meu escudo; nele o meu coração confiou."',ref:'Salmos 28:7'},
+  {text:'"Confie no Senhor de todo o teu coração e não te estribes no teu próprio entendimento."',ref:'Provérbios 3:5'},
+];
+
+const TROPHIES = [
+  {min:0,max:6,icon:'⚔️',name:'Iniciando a Jornada',next:n=>`${7-n} dias para Troféu Atreus 🥉`},
+  {min:7,max:29,icon:'🥉',name:'Troféu Atreus — Garoto',next:n=>`${30-n} dias para Guerreiro Espartano 🥈`},
+  {min:30,max:59,icon:'🥈',name:'Troféu Guerreiro Espartano',next:n=>`${60-n} dias para Fantasma de Esparta 🥇`},
+  {min:60,max:89,icon:'🥇',name:'Troféu Fantasma de Esparta',next:n=>`${90-n} dias para Matador de Deuses 🏆`},
+  {min:90,max:364,icon:'🏆',name:'Troféu Matador de Deuses',next:n=>`${365-n} dias para KRATOS 👑`},
+  {min:365,max:Infinity,icon:'👑',name:'KRATOS — Deus da Guerra',next:()=>'Você alcançou o ÁPICE ESPARTANO!'},
+];
+
+// Stage = 28 dias cada (4 semanas)
+const STAGE_DAYS = {base:28, consolidacao:28, alvo:28};
+const STAGE_ORDER = ['base','consolidacao','alvo'];
+
+const WORKOUTS = {
+  base:{
+    weeks:'1-4',label:'SEMANAS 1-4 · ETAPA BASE',
+    A:{title:'TREINO A — PEITO, OMBRO E TRÍCEPS',blocks:[
+      {n:1,name:'Aquecimento/Mobilidade Superiores',type:'Pré-treino',exercises:['Aquecimento dinâmico · 5 min']},
+      {n:2,name:'Supino Inclinado c/ Halteres',type:'Pirâmide',exercises:['4×15 (S1) → 4×12 (S2) → 4×10 (S3) → 4×8 (S4)']},
+      {n:3,name:'Crucífixo Incl + Supino Incl c/ Halteres',type:'Bi-set',exercises:['4×15+15 (S1) → 4×12+12 (S2-3) → 4×10+10 (S4)']},
+      {n:4,name:'Peck Deck + Flexão c/ Ponto Zero',type:'Bi-set',exercises:['4×15+falha → 4×12+falha → 4×10+falha']},
+      {n:5,name:'Elevação Frontal',type:'Drop-set',exercises:['4×15 → 4×12 → 4×10']},
+      {n:6,name:'Tríceps Testa c/ Halteres',type:'Meta de Repetição',exercises:['4×15 → 4×12 → 4×10']},
+      {n:7,name:'Tríceps c/ Barra + Tríceps Francês',type:'Bi-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+    ]},
+    B:{title:'TREINO B — MEMBROS INFERIORES',blocks:[
+      {n:1,name:'Flexibilidade e Mobilidade Inferiores',type:'Aquecimento',exercises:['3×15 Agachamento c/ peso do corpo']},
+      {n:2,name:'Terra Deadlift',type:'Pirâmide',exercises:['4×(15-12-10-8-6)']},
+      {n:3,name:'Cadeira Flexora',type:'Drop-set',exercises:['4×15 → 4×12 → 4×10']},
+      {n:4,name:'Cadeira Extensora',type:'6 Pesadas + 12 Leves',exercises:['4×6/12']},
+      {n:5,name:'Leg Press 45',type:'Meta de Repetição',exercises:['4×15 → 4×12 → 4×10']},
+      {n:6,name:'Agachamento Livre + Cadeira Chinesa',type:'Bi-set',exercises:['4×15+falha → 4×12+falha → 4×10+falha']},
+      {n:7,name:'Cadeira Abdutora + Agachamento Sumô',type:'Bi-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+    ]},
+    C:{title:'TREINO C — COSTAS E BÍCEPS',blocks:[
+      {n:1,name:'Aquecimento/Mobilidade Superiores',type:'Pré-treino',exercises:['Aquecimento dinâmico · 5 min']},
+      {n:2,name:'Remada Curvada c/ Barra',type:'Pirâmide',exercises:['4×(15-12-10-8)']},
+      {n:3,name:'Pulldown',type:'Drop-set',exercises:['4×15 → 4×12 → 4×10']},
+      {n:4,name:'Crucifixo Invertido + Remada c/ Halteres',type:'Bi-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+      {n:5,name:'Serrote c/ Halteres',type:'Meta de Repetição',exercises:['4×15 → 4×12 → 4×10']},
+      {n:6,name:'Posterior de Ombros na Polia',type:'Pirâmide',exercises:['4×15 → 4×12 → 4×10']},
+      {n:7,name:'Bíceps Rosca Inversa + Rosca Arnold',type:'Bi-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+    ]},
+    D:{title:'TREINO D — OMBROS E ABDOMINAL',blocks:[
+      {n:1,name:'Aquecimento/Mobilidade Superiores',type:'Pré-treino',exercises:['Aquecimento dinâmico · 5 min']},
+      {n:2,name:'Remada Alta + Elevação Frontal',type:'Bi-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+      {n:3,name:'Elevação Lateral c/ Anilhas',type:'Drop-set',exercises:['4×15 → 4×12 → 4×10']},
+      {n:4,name:'Abdominal Crunch na Polia + Canivete',type:'Drop-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+      {n:5,name:'Elevação de Pernas + Rolinho + Prancha',type:'Super-set',exercises:['4×15+15+1min']},
+    ]},
+    E:{title:'TREINO E — BÍCEPS E TRÍCEPS',blocks:[
+      {n:1,name:'Aquecimento/Mobilidade Superiores',type:'Pré-treino',exercises:['Aquecimento dinâmico · 5 min']},
+      {n:2,name:'Bíceps c/ Barra W',type:'Meta de Repetição',exercises:['4×15 → 4×12 → 4×10']},
+      {n:3,name:'Tríceps Corda',type:'Meta de Repetição',exercises:['4×15 → 4×12 → 4×10']},
+      {n:4,name:'Bíceps Rosca Inversa + Rosca Arnold',type:'Bi-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+      {n:5,name:'Tríceps Francês + Bíceps Martelo c/ Halteres',type:'Super-set',exercises:['4×15+15 → 4×12+12 → 4×10+10']},
+    ]},
+  },
+  consolidacao:{
+    weeks:'5-8',label:'SEMANAS 5-8 · ETAPA CONSOLIDAÇÃO',
+    A:{title:'TREINO A — PEITO, OMBRO E TRÍCEPS',blocks:[
+      {n:1,name:'Aquecimento/Mobilidade Superiores',type:'Pré-treino · 1 min',exercises:['Aquecimento dinâmico']},
+      {n:2,name:'Supino Reto c/ Halteres + Elevação Lateral',type:'Bi-set · 4×10-12',exercises:['4×10-12 Supino Reto + 4×10-12 Elevação Lateral']},
+      {n:3,name:'Crucífixo Inclinado + Supino Inclinado',type:'Bi-set · 4×10-12',exercises:['4×10-12+10-12']},
+      {n:4,name:'Peck Deck + Crossover na Polia',type:'Bi-set · 4×10-12',exercises:['4×10-12+10-12']},
+      {n:5,name:'Desenvolvimento c/ Halteres',type:'Drop-set · 4×10-12',exercises:['4×10-12 c/ redução de carga']},
+      {n:6,name:'Tríceps Corda + Tríceps Testa',type:'Super-set · 4×10-12',exercises:['4×10-12+10-12']},
+    ]},
+    B:{title:'TREINO B — MEMBROS INFERIORES',blocks:[
+      {n:1,name:'Mobilidade Inferiores',type:'Aquecimento',exercises:['3×15 Agachamento livre leve']},
+      {n:2,name:'Agachamento Livre',type:'Pirâmide · 5×(12-10-8-6-4)',exercises:['Progressão de carga']},
+      {n:3,name:'Leg Press 45 + Cadeira Extensora',type:'Bi-set · 4×10-12',exercises:['4×10-12+10-12']},
+      {n:4,name:'Stiff + Cadeira Flexora',type:'Bi-set · 4×10-12',exercises:['4×10-12+10-12']},
+      {n:5,name:'Panturrilha em Pé',type:'Meta de Repetição · 4×20',exercises:['4×20']},
+      {n:6,name:'Afundo + Agachamento Sumô',type:'Super-set · 4×12',exercises:['4×12+12']},
+    ]},
+    C:{title:'TREINO C — COSTAS E BÍCEPS',blocks:[
+      {n:1,name:'Aquecimento Superiores',type:'Pré-treino',exercises:['5 min mobilidade']},
+      {n:2,name:'Barra Fixa ou Pulldown',type:'Pirâmide · 4×(10-8-6-4)',exercises:['Máxima intensidade']},
+      {n:3,name:'Remada Baixa + Remada Curvada',type:'Bi-set · 4×10-12',exercises:['4×10-12+10-12']},
+      {n:4,name:'Pullover + Serrote',type:'Bi-set · 4×10-12',exercises:['4×10-12+10-12']},
+      {n:5,name:'Bíceps Rosca Direta + Rosca Martelo',type:'Super-set · 4×10-12',exercises:['4×10-12+10-12']},
+    ]},
+    D:{title:'TREINO D — OMBROS E ABDOMINAL',blocks:[
+      {n:1,name:'Aquecimento',type:'Pré-treino',exercises:['5 min dinâmico']},
+      {n:2,name:'Desenvolvimento Arnold',type:'Pirâmide · 4×(12-10-8-6)',exercises:['Progressão de carga']},
+      {n:3,name:'Elevação Lateral + Elevação Frontal',type:'Super-set · 4×12',exercises:['4×12+12']},
+      {n:4,name:'Crunch + Abdominal Oblíquo',type:'Super-set · 4×20',exercises:['4×20+20']},
+      {n:5,name:'Prancha + Elevação de Pernas',type:'Super-set · 4×1min+15',exercises:['4 rounds']},
+    ]},
+    E:{title:'TREINO E — BÍCEPS E TRÍCEPS',blocks:[
+      {n:1,name:'Aquecimento',type:'Pré-treino',exercises:['5 min mobilidade']},
+      {n:2,name:'Rosca Direta c/ Barra + Tríceps Pulley',type:'Super-set · 4×12',exercises:['4×12+12']},
+      {n:3,name:'Rosca Concentrada + Tríceps Francês',type:'Super-set · 4×12',exercises:['4×12+12']},
+      {n:4,name:'21s Bíceps + Mergulho Tríceps',type:'Super-set · 4×21+falha',exercises:['4 rounds']},
+    ]},
+  },
+  alvo:{
+    weeks:'9-12',label:'SEMANAS 9-12 · ETAPA ALVO',
+    A:{title:'TREINO A — PEITO, OMBRO E TRÍCEPS (MAX)',blocks:[
+      {n:1,name:'Aquecimento Avançado',type:'Pré-treino',exercises:['Mobilidade + ativação neural']},
+      {n:2,name:'Supino Reto c/ Barra',type:'Pirâmide Invertida · 4×(4-6-8-10)',exercises:['Alta carga, progressão inversa']},
+      {n:3,name:'Supino Inclinado + Crucífixo',type:'Bi-set · 4×8-10',exercises:['Máxima contração']},
+      {n:4,name:'Peck Deck + Flexão Explosiva',type:'Bi-set · 4×8+falha',exercises:['Potência máxima']},
+      {n:5,name:'Desenvolvimento Militar',type:'Pirâmide · 4×(8-6-4-2)',exercises:['Carga máxima']},
+      {n:6,name:'Tríceps Dips + Tríceps Testa',type:'Super-set · 4×8-10',exercises:['4×8-10+8-10']},
+    ]},
+    B:{title:'TREINO B — MEMBROS INFERIORES (MAX)',blocks:[
+      {n:1,name:'Ativação Inferior',type:'Aquecimento',exercises:['Banda elástica + mobilidade']},
+      {n:2,name:'Agachamento Livre',type:'Máxima Intensidade · 5×(5-3-1)',exercises:['PR target']},
+      {n:3,name:'Leg Press + Hack Squat',type:'Super-set · 4×8',exercises:['4×8+8']},
+      {n:4,name:'Stiff Pesado + Flexora',type:'Super-set · 4×8',exercises:['4×8+8']},
+      {n:5,name:'Agachamento Búlgaro',type:'Unilateral · 3×10',exercises:['Por lado']},
+    ]},
+    C:{title:'TREINO C — COSTAS E BÍCEPS (MAX)',blocks:[
+      {n:1,name:'Aquecimento',type:'Pré-treino',exercises:['5 min mobilidade escápula']},
+      {n:2,name:'Barra Fixa Lastrada',type:'Máxima Força · 5×(5-3-1)',exercises:['PR target']},
+      {n:3,name:'Remada Cavalinho + Remada Curvada',type:'Super-set · 4×8',exercises:['4×8+8']},
+      {n:4,name:'Bíceps Rosca + Hammer Curl',type:'Super-set · 4×8-10',exercises:['4×8-10+8-10']},
+    ]},
+    D:{title:'TREINO D — OMBROS E ABDOMINAL (MAX)',blocks:[
+      {n:1,name:'Aquecimento',type:'Pré-treino',exercises:['5 min dinâmico']},
+      {n:2,name:'Desenvolvimento Militar c/ Barra',type:'Máxima Força · 5×5',exercises:['5 séries pesadas']},
+      {n:3,name:'Elevação Lateral Pesada + Face Pull',type:'Super-set · 4×10',exercises:['4×10+10']},
+      {n:4,name:'Ab Wheel + Crunch Polia',type:'Super-set · 4×15',exercises:['4×15+15']},
+    ]},
+    E:{title:'TREINO E — BÍCEPS E TRÍCEPS (MAX)',blocks:[
+      {n:1,name:'Aquecimento',type:'Pré-treino',exercises:['5 min']},
+      {n:2,name:'Rosca Direta Pesada + Mergulho',type:'Super-set · 4×(6-8)',exercises:['4×6-8+falha']},
+      {n:3,name:'21s Bíceps + Tríceps Francês Pesado',type:'Super-set · 4×21+8',exercises:['4 rounds']},
+    ]},
+  },
+};
+
+const RUNS = {
+  base:[
+    {day:'Ter-feira',title:'Intervalado 500m Forte',desc:'3km Z2 aquec. → 6×500m Z5 c/ 2min Z1 rec. → 5min Z1 desaq.',tags:['~6km','Z2','Z5','Z1']},
+    {day:'Qua-feira',title:'Contínuo Moderado',desc:'Z1 5min → 6km Z3 → Z1 5min desaq.',tags:['6km','Z3']},
+    {day:'Sex-feira',title:'Fartlek 1:3',desc:'5min Z2 → 3×(1km Z4 + 3km Z2) → 5min Z1 desaq.',tags:['~12km','Z2','Z4']},
+    {day:'Dom',title:'Contínuo Longo',desc:'Z1 5min → 6km Z3 → Z1 5min desaq.',tags:['6km','Z3']},
+  ],
+  consolidacao:[
+    {day:'Seg-feira',title:'Fartlek 1:3',desc:'3×(1km Z4 + 3km Z2) + aquec/desaq Z1',tags:['~6km','Z2','Z4']},
+    {day:'Qua-feira',title:'Contínuo Moderado',desc:'Z1 5min → 6km Z3 → Z1 5min desaq.',tags:['6km','Z3']},
+    {day:'Sex-feira',title:'Intervalado 500m',desc:'6×500m Z5 c/ recuperação 2min Z1',tags:['~3km','Z5']},
+    {day:'Dom',title:'Contínuo Longo',desc:'Z1 5min → 8km Z3 → Z1 5min desaq.',tags:['8km','Z3']},
+  ],
+  alvo:[
+    {day:'Seg-feira',title:'Progressivo',desc:'2km Z2 → 4km Z3 → 2km Z4 → 1km Z2 desaq.',tags:['~9km','Z2','Z4']},
+    {day:'Qua-feira',title:'Ritmo de Prova 21km',desc:'Z1 5min → 10km Z3 (ritmo meta) → Z1 5min desaq.',tags:['10km','Z3']},
+    {day:'Sex-feira',title:'Intervalado 1km',desc:'5×1km Z4-Z5 c/ recuperação 3min Z1',tags:['~5km','Z4','Z5']},
+    {day:'Dom',title:'Longão',desc:'Z1 5min → 15km Z2-Z3 → Z1 5min desaq.',tags:['15km','Z2','Z3']},
+  ],
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const DEFAULT_STATE = {
+  streak: 0,
+  trainingDays: 0, // total workout days completed
+  stageDaysCompleted: {base:0, consolidacao:0, alvo:0},
+  tasks: [
+    {id:1,emoji:'📖',name:'Estudo bíblico',time:'04:00',days:[0,1,2,3,4,5,6],done:false},
+    {id:2,emoji:'🎬',name:'Fluency aula gravada',time:'05:00',days:[1,2,3,4,5],done:false},
+    {id:3,emoji:'🚲',name:'Bike para o trabalho',time:'06:00',days:[1,2,3,4,5],done:false},
+    {id:4,emoji:'💼',name:'Trabalho',time:'07:00',days:[1,2,3,4,5],done:false},
+    {id:5,emoji:'🧠',name:'MEMHACK',time:'12:00',days:[1,2,3,4,5],done:false},
+    {id:6,emoji:'💼',name:'Trabalho (tarde)',time:'12:00',days:[1,2,3,4,5],done:false},
+    {id:7,emoji:'💪',name:'Treino',time:'18:00',days:[1,2,3,4,5,6],done:false},
+    {id:8,emoji:'📚',name:'Leitura noturna',time:'21:00',days:[0,1,2,3,4,5,6],done:false},
+  ],
+  transactions: [],
+  finances: {invest:0, save:0, expense:0, card:0},
+  goals: [
+    {id:1,emoji:'🏃',title:'Completar Meia Maratona 21km',desc:'Chegar aos 21km em menos de 2h30min',deadline:'2026-07-21',progress:0,color:'#c0392b'},
+    {id:2,emoji:'💪',title:'90 Dias de Streak',desc:'Completar todos os dias sem falhar',deadline:'2026-07-21',progress:0,color:'#e67e22'},
+    {id:3,emoji:'💰',title:'Reserva de Emergência',desc:'Montar fundo de 6 meses de despesas',deadline:'2026-12-31',progress:0,color:'#27ae60'},
+    {id:4,emoji:'📖',title:'Ler 12 Livros no Ano',desc:'Um livro por mês — crescimento contínuo',deadline:'2026-12-31',progress:0,color:'#8e44ad'},
+  ],
+  currentStage: 'base',
+  currentTrainDay: 'A',
+  selectedWeekDay: new Date().getDay(),
+  profile: {name:'', age:'', weight:'', height:'', goal:''},
+  weightHistory: [], // [{date:'2026-04-21', val:85.5}]
+  activityHistory: {}, // {'2026-04-21': {done:3, total:8}}
+  lastCompletedDate: null,
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+try {
+  const saved = localStorage.getItem('vidaos_v2');
+  if (saved) {
+    const p = JSON.parse(saved);
+    state = {...state, ...p};
+    // Ensure new fields exist
+    if (!state.stageDaysCompleted) state.stageDaysCompleted = {base:0,consolidacao:0,alvo:0};
+    if (!state.weightHistory) state.weightHistory = [];
+    if (!state.activityHistory) state.activityHistory = {};
+    if (!state.trainingDays) state.trainingDays = 0;
+    if (!state.profile) state.profile = DEFAULT_STATE.profile;
+  }
+} catch(e) {}
+
+function save() {
+  try { localStorage.setItem('vidaos_v2', JSON.stringify(state)); } catch(e) {}
+}
+
+// ============================================================
+// INIT
+// ============================================================
+let weightChart, activityChart;
+
+function init() {
+  // Date
+  const DAYS = ['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'];
+  const now = new Date();
+  const d = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+  document.getElementById('dateDisplay').textContent = `${DAYS[now.getDay()]} · ${d}`;
+
+  // Verse
+  const v = VERSES[Math.floor(Math.random() * VERSES.length)];
+  document.getElementById('verseText').textContent = v.text;
+  document.getElementById('verseRef').textContent = v.ref;
+
+  // Day toggles click
+  document.querySelectorAll('.day-toggle').forEach(d => {
+    d.onclick = () => d.classList.toggle('selected');
+  });
+
+  // Modal overlay close
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+  });
+
+  updateStreak();
+  updateStageLocks();
+  renderTasks();
+  renderWeekDays();
+  renderWorkout();
+  renderRuns();
+  renderFinances();
+  renderGoals();
+  renderProfile();
+  updateTodayWorkoutShortcut();
+  setTimeout(initCharts, 100);
+}
+
+// ============================================================
+// STREAK & TROPHY
+// ============================================================
+function updateStreak() {
+  const n = state.streak;
+  document.getElementById('streakCount').textContent = n;
+  document.getElementById('ps-streak').textContent = n;
+  const t = TROPHIES.find(t => n >= t.min && n <= t.max) || TROPHIES[0];
+  document.getElementById('trophyIcon').textContent = t.icon;
+  document.getElementById('trophyName').textContent = t.name;
+  document.getElementById('trophyNext').textContent = t.next(n);
+  // Update goal progress for streak
+  const streakGoal = state.goals.find(g => g.title.includes('Streak') || g.title.includes('streak'));
+  if (streakGoal) { streakGoal.progress = Math.min(100, Math.round((n/90)*100)); }
+}
+
+// ============================================================
+// STAGE LOCKS
+// ============================================================
+function updateStageLocks() {
+  const sd = state.stageDaysCompleted;
+  const pillBase = document.getElementById('pill-base');
+  const pillCons = document.getElementById('pill-consolidacao');
+  const pillAlvo = document.getElementById('pill-alvo');
+
+  // Base always unlocked
+  pillBase.classList.remove('locked');
+  pillBase.innerHTML = '🏛️ Etapa Base';
+
+  // Consolidacao: unlocked if base >= 28
+  if (sd.base >= 28) {
+    pillCons.classList.remove('locked');
+    pillCons.innerHTML = '⚔️ Consolidação';
+  } else {
+    pillCons.classList.add('locked');
+    pillCons.innerHTML = `<span class="lock-ico">🔒</span> Consolidação (${sd.base}/28)`;
+  }
+
+  // Alvo: unlocked if consolidacao >= 28
+  if (sd.consolidacao >= 28) {
+    pillAlvo.classList.remove('locked');
+    pillAlvo.innerHTML = '🎯 Etapa Alvo';
+  } else {
+    pillAlvo.classList.add('locked');
+    const need = sd.base >= 28 ? sd.consolidacao : '—';
+    pillAlvo.innerHTML = `<span class="lock-ico">🔒</span> Etapa Alvo (${need}/28)`;
+  }
+
+  // Banner
+  const cur = state.currentStage;
+  const done = sd[cur] || 0;
+  const total = STAGE_DAYS[cur];
+  const pct = Math.round((done/total)*100);
+  const icons = {base:'🏛️', consolidacao:'⚔️', alvo:'🎯'};
+  const names = {base:'ETAPA BASE', consolidacao:'ETAPA CONSOLIDAÇÃO', alvo:'ETAPA ALVO'};
+  document.getElementById('stageBannerIcon').textContent = icons[cur];
+  document.getElementById('stageBannerTitle').textContent = names[cur];
+  document.getElementById('stageProgressFill').style.width = pct + '%';
+  document.getElementById('stageProgressLabel').textContent = `${done} de ${total} dias concluídos — ${pct}%`;
+}
+
+function tryStage(stage, el) {
+  const sd = state.stageDaysCompleted;
+  if (stage === 'consolidacao' && sd.base < 28) {
+    showToast(`🔒 Complete ${28-sd.base} dias na Etapa Base!`,'warning');
+    return;
+  }
+  if (stage === 'alvo' && sd.consolidacao < 28) {
+    showToast(`🔒 Complete ${28-sd.consolidacao} dias na Consolidação!`,'warning');
+    return;
+  }
+  setStage(stage, el);
+}
+
+function setStage(stage, el) {
+  state.currentStage = stage;
+  document.querySelectorAll('.stage-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  updateStageLocks();
+  renderWorkout();
+  renderRuns();
+  save();
+}
+
+// ============================================================
+// TASKS
+// ============================================================
+function renderTasks() {
+  const today = new Date().getDay();
+  const todayTasks = state.tasks.filter(t => t.days.includes(today));
+  const done = todayTasks.filter(t => t.done).length;
+  const total = todayTasks.length;
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+
+  document.getElementById('progressText').textContent = `${done}/${total} tarefas`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = pct+'%';
+
+  const list = document.getElementById('taskList');
+  if (todayTasks.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-dim);font-family:'Barlow Condensed';letter-spacing:2px;font-size:12px;">NENHUMA MISSÃO HOJE</div>`;
+    return;
+  }
+  list.innerHTML = todayTasks.sort((a,b)=>a.time.localeCompare(b.time)).map(t=>`
+    <div class="task-card ${t.done?'done':''}" onclick="toggleTask(${t.id})">
+      <div class="task-check">${t.done?'✓':''}</div>
+      <div class="task-emoji">${t.emoji}</div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-time">${t.time}</div>
+      </div>
+      <button class="task-del" onclick="event.stopPropagation();deleteTask(${t.id})">✕</button>
+    </div>
+  `).join('');
+
+  // Record activity
+  const dateKey = getTodayKey();
+  state.activityHistory[dateKey] = {done, total};
+  save();
+}
+
+function toggleTask(id) {
+  const task = state.tasks.find(t=>t.id===id);
+  if (!task) return;
+  task.done = !task.done;
+
+  const today = new Date().getDay();
+  const todayTasks = state.tasks.filter(t=>t.days.includes(today));
+  if (todayTasks.length > 0 && todayTasks.every(t=>t.done)) {
+    const todayKey = getTodayKey();
+    if (state.lastCompletedDate !== todayKey) {
+      state.streak++;
+      state.lastCompletedDate = todayKey;
+      updateStreak();
+      showToast('🏆 TODAS AS MISSÕES CUMPRIDAS! +1 DIA!');
+    }
+  }
+  save();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t=>t.id!==id);
+  save();
+  renderTasks();
+  renderWeekDays();
+}
+
+// ============================================================
+// WEEK TAB
+// ============================================================
+const DAY_NAMES = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DAY_NAMES_FULL = ['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'];
+
+function renderWeekDays() {
+  const today = new Date().getDay();
+  document.getElementById('weekDayPills').innerHTML = DAY_NAMES.map((d,i)=>`
+    <div class="day-pill ${i===today?'today':''} ${i===state.selectedWeekDay?'active':''}" onclick="selectWeekDay(${i})">${d}</div>
+  `).join('');
+
+  // Stats
+  const weekDone = Object.values(state.activityHistory).reduce((s,v)=>s+v.done,0);
+  const weekTotal = Object.values(state.activityHistory).reduce((s,v)=>s+v.total,0);
+  const rate = weekTotal > 0 ? Math.round((weekDone/weekTotal)*100) : 0;
+  document.getElementById('stat-done').textContent = weekDone;
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-pct').textContent = rate+'%';
+
+  renderWeekTasks();
+}
+
+function selectWeekDay(i) {
+  state.selectedWeekDay = i;
+  renderWeekDays();
+}
+
+function renderWeekTasks() {
+  const d = state.selectedWeekDay;
+  document.getElementById('weekDayLabel').textContent = DAY_NAMES_FULL[d];
+  const tasks = state.tasks.filter(t=>t.days.includes(d));
+  const list = document.getElementById('weekTaskList');
+  if (tasks.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-dim);font-family:'Barlow Condensed';letter-spacing:2px;font-size:12px;">NENHUMA MISSÃO NESTE DIA</div>`;
+    return;
+  }
+  list.innerHTML = tasks.sort((a,b)=>a.time.localeCompare(b.time)).map(t=>`
+    <div class="task-card ${t.done?'done':''}">
+      <div class="task-emoji">${t.emoji}</div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-time">${t.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function initCharts() {
+  const chartDefaults = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b5540',font:{family:'Barlow Condensed',size:10}}},
+      y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b5540',font:{family:'Barlow Condensed',size:10}}},
+    }
+  };
+
+  // Weight chart
+  const wCtx = document.getElementById('weightChart').getContext('2d');
+  const wData = state.weightHistory.slice(-14);
+  weightChart = new Chart(wCtx, {
+    type:'line',
+    data:{
+      labels: wData.length ? wData.map(w=>w.date.slice(5)) : ['Sem dados'],
+      datasets:[{
+        data: wData.length ? wData.map(w=>w.val) : [0],
+        borderColor:'#c0392b',
+        backgroundColor:'rgba(192,57,43,0.1)',
+        fill:true,
+        tension:0.4,
+        pointBackgroundColor:'#e8733a',
+        pointRadius:4,
+      }]
+    },
+    options:{...chartDefaults}
+  });
+
+  // Activity chart — last 7 days
+  const aCtx = document.getElementById('activityChart').getContext('2d');
+  const last7 = getLast7Days();
+  activityChart = new Chart(aCtx, {
+    type:'bar',
+    data:{
+      labels: last7.map(d=>d.slice(5)),
+      datasets:[{
+        data: last7.map(d=>{
+          const h = state.activityHistory[d];
+          return h ? h.done : 0;
+        }),
+        backgroundColor: last7.map((_,i)=> i===6 ? 'rgba(232,115,58,0.8)' : 'rgba(139,26,26,0.5)'),
+        borderRadius:6,
+      }]
+    },
+    options:{...chartDefaults}
+  });
+}
+
+function updateCharts() {
+  if (!weightChart || !activityChart) return;
+  const wData = state.weightHistory.slice(-14);
+  weightChart.data.labels = wData.length ? wData.map(w=>w.date.slice(5)) : ['Sem dados'];
+  weightChart.data.datasets[0].data = wData.length ? wData.map(w=>w.val) : [0];
+  weightChart.update();
+
+  const last7 = getLast7Days();
+  activityChart.data.labels = last7.map(d=>d.slice(5));
+  activityChart.data.datasets[0].data = last7.map(d=>{
+    const h = state.activityHistory[d];
+    return h ? h.done : 0;
+  });
+  activityChart.update();
+}
+
+function registerWeight() {
+  const v = parseFloat(document.getElementById('weightInput').value);
+  if (!v || v < 20 || v > 300) { showToast('Peso inválido','warning'); return; }
+  const key = getTodayKey();
+  // Remove duplicate for today
+  state.weightHistory = state.weightHistory.filter(w=>w.date!==key);
+  state.weightHistory.push({date:key, val:v});
+  // Update profile weight
+  state.profile.weight = v;
+  document.getElementById('weightInput').value = '';
+  save();
+  renderProfile();
+  updateCharts();
+  showToast(`⚖️ ${v}kg registrado!`);
+}
+
+function getLast7Days() {
+  const days = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  return days;
+}
+
+function getTodayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ============================================================
+// WORKOUT
+// ============================================================
+function setTrainDay(day, el) {
+  state.currentTrainDay = day;
+  document.querySelectorAll('.train-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderWorkout();
+  save();
+}
+
+function renderWorkout() {
+  const stage = WORKOUTS[state.currentStage];
+  const workout = stage[state.currentTrainDay];
+  document.getElementById('workoutSubtitle').textContent = `MUSCULAÇÃO · ${stage.label}`;
+  document.getElementById('workoutTitle').textContent = workout.title;
+  document.getElementById('workoutMeta').textContent = `Etapa ${state.currentStage.charAt(0).toUpperCase()+state.currentStage.slice(1)} · Semanas ${stage.weeks}`;
+
+  document.getElementById('exerciseList').innerHTML = workout.blocks.map(b=>`
+    <div class="exercise-block">
+      <div class="block-header">
+        <div class="block-number">${b.n}</div>
+        <div>
+          <div class="block-name">${b.name}</div>
+          <div class="block-type">${b.type}</div>
+        </div>
+      </div>
+      ${b.exercises.map(e=>`
+        <div class="exercise-row">
+          <div class="exercise-sets">${e.split(' ')[0]}</div>
+          <div class="exercise-name">${e.split(' ').slice(1).join(' ')}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  updateTodayWorkoutShortcut();
+
+  // Reset finish btn
+  const btn = document.getElementById('finishBtn');
+  btn.textContent = '⚔️ FINALIZAR TREINO';
+  btn.style.background = '';
+}
+
+function renderRuns() {
+  const runs = RUNS[state.currentStage];
+  document.getElementById('runList').innerHTML = runs.map(r=>`
+    <div class="run-card">
+      <div class="run-day-label">${r.day}</div>
+      <div class="run-title">${r.title}</div>
+      <div class="run-desc">${r.desc}</div>
+      <div class="run-tags">
+        ${r.tags.map(t=>`<span class="run-tag ${t.startsWith('Z')?'tag-z'+t[1]:'tag-km'}">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function finishWorkout() {
+  const btn = document.getElementById('finishBtn');
+  btn.textContent = '✅ TREINO CONCLUÍDO!';
+  btn.style.background = 'linear-gradient(135deg,#2d6a2d,#3a8a3a)';
+
+  // Increment stage days
+  const key = getTodayKey();
+  if (state.lastWorkoutDate !== key) {
+    state.lastWorkoutDate = key;
+    state.trainingDays = (state.trainingDays||0) + 1;
+    state.stageDaysCompleted[state.currentStage] = Math.min(28, (state.stageDaysCompleted[state.currentStage]||0) + 1);
+    updateStageLocks();
+
+    // Check if stage completed
+    const done = state.stageDaysCompleted[state.currentStage];
+    if (done >= 28) {
+      const names = {base:'Etapa Base',consolidacao:'Consolidação',alvo:'Etapa Alvo'};
+      setTimeout(()=>showToast(`🏆 ${names[state.currentStage]} CONCLUÍDA!`),500);
+    }
+  }
+
+  // Mark treino task as done
+  const wTask = state.tasks.find(t=>t.name.toLowerCase().includes('treino'));
+  if (wTask) { wTask.done = true; }
+  save();
+  renderTasks();
+  showToast('⚔️ TREINO FINALIZADO! ESPARTANO!');
+  setTimeout(()=>{
+    btn.textContent = '⚔️ FINALIZAR TREINO';
+    btn.style.background = '';
+  }, 3000);
+}
+
+function updateTodayWorkoutShortcut() {
+  const today = new Date().getDay();
+  // Map day of week to muscle day
+  const dayMap = [null,'A','B','C','D','E',null]; // 0=sun=rest, 6=sat=rest
+  const trainDay = dayMap[today] || state.currentTrainDay;
+  const stage = WORKOUTS[state.currentStage];
+  const workout = stage[trainDay] || stage[state.currentTrainDay];
+  document.getElementById('todayWorkoutTitle').textContent = workout.title.replace(/^TREINO [A-E] — /,'');
+  document.getElementById('todayWorkoutSub').textContent = `${stage.weeks} · Toque para ver exercícios`;
+}
+
+// ============================================================
+// FINANCES
+// ============================================================
+function setFinTab(tab, el) {
+  document.querySelectorAll('.finance-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['resumo','lancamentos','investir','poupar'].forEach(t=>{
+    const e = document.getElementById('fin-'+t);
+    if (e) e.style.display = t===tab?'block':'none';
+  });
+}
+
+function renderFinances() {
+  const f = state.finances;
+  document.getElementById('finInvest').textContent = fmtBRL(f.invest);
+  document.getElementById('finSave').textContent = fmtBRL(f.save);
+  document.getElementById('finExpense').textContent = fmtBRL(f.expense);
+  document.getElementById('finCard').textContent = fmtBRL(f.card);
+  const saldo = f.invest + f.save - f.expense - f.card;
+  const el = document.getElementById('finSaldo');
+  el.textContent = fmtBRL(saldo);
+  el.style.color = saldo >= 0 ? 'var(--success-bright)' : 'var(--fin-red)';
+
+  const list = document.getElementById('transactionList');
+  if (!list) return;
+  if (state.transactions.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-dim);font-family:'Barlow Condensed';letter-spacing:2px;font-size:12px;">NENHUM LANÇAMENTO</div>`;
+    return;
+  }
+  const icons = {Alimentação:'🍽️',Transporte:'🚗',Saúde:'💊',Lazer:'🎉',Educação:'📚',Renda:'💵',Outros:'💰'};
+  list.innerHTML = [...state.transactions].reverse().map(t=>`
+    <div class="transaction-item">
+      <div class="t-icon" style="background:${t.type==='entrada'?'rgba(74,140,74,0.2)':'rgba(192,57,43,0.2)'}">${icons[t.cat]||'💰'}</div>
+      <div class="t-desc"><div class="t-name">${t.desc}</div><div class="t-date">${t.cat} · ${t.date}</div></div>
+      <div class="t-amount ${t.type==='entrada'?'pos':'neg'}">${t.type==='entrada'?'+':'−'}${fmtBRL(t.value)}</div>
+    </div>
+  `).join('');
+}
+
+function fmtBRL(v) {
+  return 'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ============================================================
+// GOALS
+// ============================================================
+function renderGoals() {
+  const list = document.getElementById('goalList');
+  if (state.goals.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text-dim);font-family:'Barlow Condensed';letter-spacing:2px;">NENHUMA META CADASTRADA</div>`;
+    return;
+  }
+  list.innerHTML = state.goals.map(g=>`
+    <div class="meta-card">
+      <div class="meta-header">
+        <div class="meta-emoji">${g.emoji}</div>
+        <div class="meta-deadline">${g.deadline ? fmtDate(g.deadline) : 'Sem prazo'}</div>
+      </div>
+      <div class="meta-title">${g.title}</div>
+      <div class="meta-desc">${g.desc}</div>
+      <div class="meta-progress-bg">
+        <div class="meta-progress-fill" style="width:${g.progress}%;background:linear-gradient(90deg,${g.color||'var(--blood)'},${g.color||'var(--ember)'})"></div>
+      </div>
+      <div class="meta-footer">
+        <div class="meta-pct">${g.progress}% completo</div>
+        <button class="meta-del-btn" onclick="confirmDeleteGoal(${g.id})">✕ Excluir</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function confirmDeleteGoal(id) {
+  const g = state.goals.find(g=>g.id===id);
+  if (!g) return;
+  showConfirm('💀','Excluir Meta?',`"${g.title}" será removida permanentemente.`,()=>{
+    state.goals = state.goals.filter(g=>g.id!==id);
+    save();
+    renderGoals();
+    renderProfile();
+    showToast('Meta excluída');
+  });
+}
+
+function fmtDate(d) {
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile() {
+  const p = state.profile;
+  document.getElementById('profileNameDisplay').textContent = p.name || 'GUERREIRO';
+  document.getElementById('profileBioDisplay').textContent = p.goal ? `Objetivo: ${p.goal}` : 'Clique em editar para configurar seu perfil';
+  document.getElementById('ps-streak').textContent = state.streak;
+  document.getElementById('ps-age').textContent = p.age || '—';
+  document.getElementById('ps-weight').textContent = p.weight ? Number(p.weight).toFixed(1) : '—';
+  document.getElementById('ps-height').textContent = p.height || '—';
+  document.getElementById('ps-goals').textContent = state.goals.length;
+
+  // IMC
+  if (p.weight && p.height) {
+    const h = p.height / 100;
+    const imc = (p.weight / (h*h)).toFixed(1);
+    document.getElementById('ps-imc').textContent = imc;
+  } else {
+    document.getElementById('ps-imc').textContent = '—';
+  }
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'semana') { setTimeout(updateCharts, 100); }
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(type) {
+  if (type === 'invest') {
+    document.getElementById('t-type').value = 'entrada';
+    document.getElementById('t-cat').value = 'Renda';
+    type = 'transaction';
+  } else if (type === 'save') {
+    document.getElementById('t-type').value = 'entrada';
+    type = 'transaction';
+  }
+  if (type === 'profile') {
+    const p = state.profile;
+    document.getElementById('p-name').value = p.name || '';
+    document.getElementById('p-age').value = p.age || '';
+    document.getElementById('p-weight').value = p.weight || '';
+    document.getElementById('p-height').value = p.height || '';
+    document.getElementById('p-goal').value = p.goal || 'Emagrecer';
+  }
+  document.getElementById('modal-'+type).classList.add('open');
+}
+
+function closeModal(type) {
+  document.getElementById('modal-'+type).classList.remove('open');
+}
+
+function saveTask() {
+  const emoji = document.getElementById('task-emoji').value || '⚡';
+  const name = document.getElementById('task-name').value.trim();
+  const time = document.getElementById('task-time').value;
+  const days = [...document.querySelectorAll('#taskDaysToggle .day-toggle.selected')].map(d=>parseInt(d.dataset.day));
+  if (!name) { document.getElementById('task-name').focus(); return; }
+  state.tasks.push({id:Date.now(), emoji, name, time, days, done:false});
+  save();
+  renderTasks();
+  renderWeekDays();
+  closeModal('task');
+  document.getElementById('task-name').value = '';
+  showToast('⚔️ MISSÃO ADICIONADA!');
+}
+
+function saveTransaction() {
+  const type = document.getElementById('t-type').value;
+  const desc = document.getElementById('t-desc').value.trim();
+  const value = parseFloat(document.getElementById('t-value').value);
+  const cat = document.getElementById('t-cat').value;
+  if (!desc || !value || value <= 0) return;
+  const now = new Date();
+  const date = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`;
+  state.transactions.push({type, desc, value, cat, date});
+  if (type === 'saida') state.finances.expense += value;
+  else if (type === 'cartao') state.finances.card += value;
+  save();
+  renderFinances();
+  closeModal('transaction');
+  document.getElementById('t-desc').value = '';
+  document.getElementById('t-value').value = '';
+  showToast('💰 LANÇAMENTO REGISTRADO!');
+}
+
+function saveGoal() {
+  const emoji = document.getElementById('goal-emoji').value || '🎯';
+  const title = document.getElementById('goal-title').value.trim();
+  const desc = document.getElementById('goal-desc').value.trim();
+  const deadline = document.getElementById('goal-deadline').value;
+  const progress = Math.min(100, Math.max(0, parseInt(document.getElementById('goal-progress').value)||0));
+  if (!title) { document.getElementById('goal-title').focus(); return; }
+  const colors = ['#c0392b','#e67e22','#27ae60','#8e44ad','#2980b9','#d4a843'];
+  state.goals.push({id:Date.now(), emoji, title, desc, deadline, progress, color:colors[state.goals.length%colors.length]});
+  save();
+  renderGoals();
+  renderProfile();
+  closeModal('goal');
+  ['goal-title','goal-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('goal-progress').value = '0';
+  showToast('🎯 META GRAVADA NA PEDRA!');
+}
+
+function saveProfile() {
+  state.profile = {
+    name: document.getElementById('p-name').value.trim(),
+    age: document.getElementById('p-age').value,
+    weight: parseFloat(document.getElementById('p-weight').value)||'',
+    height: parseFloat(document.getElementById('p-height').value)||'',
+    goal: document.getElementById('p-goal').value,
+  };
+  save();
+  renderProfile();
+  closeModal('profile');
+  showToast('🛡️ PERFIL ATUALIZADO!');
+}
+
+// ============================================================
+// RESET
+// ============================================================
+function confirmReset() {
+  showConfirm('💀','Reiniciar App?','TODOS os dados serão apagados permanentemente. Streak, metas, finanças e treinos zerados. Sem volta.',()=>{
+    localStorage.removeItem('vidaos_v2');
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    save();
+    location.reload();
+  });
+}
+
+// ============================================================
+// CONFIRM DIALOG
+// ============================================================
+let confirmCallback = null;
+function showConfirm(icon, title, msg, cb) {
+  document.getElementById('confirmIcon').textContent = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  confirmCallback = cb;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  confirmCallback = null;
+}
+document.getElementById('confirmYes').onclick = () => {
+  closeConfirm();
+  if (confirmCallback) confirmCallback();
+};
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type='success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.background = type === 'warning' ? 'var(--blood)' : 'var(--success)';
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 2800);
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
